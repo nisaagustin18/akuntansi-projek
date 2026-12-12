@@ -54,7 +54,16 @@ crud([
     'pk'    => 'id_akun',
     'p'     => 'A',
     'title' => 'akun',
-    'sql'   => 'SELECT * FROM akun ORDER BY kode_akun',
+    'sql'   => ' 
+                SELECT a.*,
+               COALESCE(SUM(d.debit), 0)  AS debit,
+               COALESCE(SUM(d.kredit), 0) AS kredit
+        FROM akun a
+        LEFT JOIN detail_jurnal d ON d.id_akun = a.id_akun
+        GROUP BY a.id_akun
+        ORDER BY a.kode_akun
+    ',
+    'rp'    => ['debit', 'kredit'],
 
     'f' => [
         'kode_akun'    => ['Kode akun', 'text'],

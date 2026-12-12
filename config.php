@@ -14,7 +14,6 @@ $db = new PDO(
     ]
 );
 
-
 // helper
 // Escape for HTML output
 function h($s) {
