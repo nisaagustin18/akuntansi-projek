@@ -126,7 +126,7 @@ function crud($c) {
 
     $editing = [];
     if (isset($_GET['edit'])) {
-        $editing = q("SELECT FROM {$c['t']} WHERE {$c['pk']}=?", [$_GET['edit']])[0] ?? [];
+        $editing = q("SELECT * FROM {$c['t']} WHERE {$c['pk']}=?", [$_GET['edit']])[0] ?? [];
     }
 
     crud_form($c, $page, $editing);

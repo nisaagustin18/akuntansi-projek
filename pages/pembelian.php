@@ -135,7 +135,7 @@ foreach (q("SELECT id_barang, kode_barang, nama_barang, harga_beli FROM barang O
 
 // One blank item row (also reused by the "Tambah baris" button)
 $rowHtml = "<tr>"
-         . "<td><select name='barang[]' onchange='pilih(this)'><option value=''>- pilih barang -</option>$barangOptions</select></td>"
+         . "<td><select name='barang[]' onchange='pilih(this)'><option value=''>- Pilih Barang -</option>$barangOptions</select></td>"
          . "<td><input type=number name='jumlah[]' class=jml min=1 step=1 value=1></td>"
          . "<td><input type=number name='harga[]' class=harga min=0 step=any></td>"
          . "</tr>";
@@ -171,7 +171,7 @@ $rowHtml = "<tr>"
 
   <p>
     <button type=button data-r="<?=h($rowHtml)?>"
-            onclick="rows.insertAdjacentHTML('beforeend', this.dataset.r)">Tambah baris</button>
+            onclick="rows.insertAdjacentHTML('beforeend', this.dataset.r)">Tambah Baris</button>
     <button>Simpan Pembelian</button>
   </p>
   <small>Jurnal dibuat otomatis: Persediaan (debit) dan Kas atau Hutang Usaha (kredit). Stok bertambah.</small>

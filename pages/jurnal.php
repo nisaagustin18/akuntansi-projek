@@ -98,7 +98,7 @@ $totalDebit = $totalKredit = 0;
 
       <tr class="hd">
         <td><?=h($r['tanggal'])?></td>
-        <td<?=($r['kredit'] > 0) ? ' class=ind' : ''?>><?=h($r['nama_akun'])?></td>
+        <td><?=h($r['nama_akun'])?></td>
         <td class=n><?=($r['debit']  > 0) ? rp($r['debit'])  : ''?></td>
         <td class=n><?=($r['kredit'] > 0) ? rp($r['kredit']) : ''?></td>
       </tr>
