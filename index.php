@@ -47,10 +47,10 @@ function on($k){global $p;return $k==$p?' class="on"':'';}
 <link rel="stylesheet" href="style.css">
 <title><?=h($T[$p])?></title>
 
-<nav>
+<nav>   
   <h2>Sistem Akuntansi</h2>
   <a href="?p=dashboard"<?=on('dashboard')?>>Dashboard</a>
-
+ 
   <small>Transaksi</small>
   <a href="?p=pembelian"<?=on('pembelian')?>>Pembelian</a>
   <a href="?p=penjualan"<?=on('penjualan')?>>Penjualan</a>

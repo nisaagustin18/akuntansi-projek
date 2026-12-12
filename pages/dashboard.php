@@ -1,27 +1,23 @@
 <?php
 /* ---------- Totals per account type (all time) ---------- */
-$aset = $kewajiban = $modal = $pendapatan = $beban = 0;
-
-foreach (tb('1900-01-01', '2999-12-31') as $row) {
-    $net = $row['d'] - $row['k'];   // debit minus kredit
-
-    switch ($row['tipe']) {
-        case 'Aset':       $aset       += $net; break;
-        case 'Kewajiban':  $kewajiban  -= $net; break;
-        case 'Modal':      $modal      -= $net; break;
-        case 'Pendapatan': $pendapatan -= $net; break;
-        case 'Beban':      $beban      += $net; break;
-    }
+$penjualan = $laba = 0;
+foreach (tb(date('Y-m-01'), date('Y-m-t')) as $row) {
+    $net = $row['k'] - $row['d'];   // kredit minus debit
+    if ($row['kode_akun'] == AKUN_PENJUALAN) $penjualan += $net;
+    if ($row['tipe'] == 'Pendapatan' || $row['tipe'] == 'Beban') $laba += $net;
 }
-
-// /* ---------- Remaining debts and receivables ---------- */
-// $hp = [];
-// foreach (q("SELECT jenis, SUM(debit) d, SUM(kredit) k FROM hutang_piutang GROUP BY jenis") as $row) {
-//     $hp[$row['jenis']] = $row;
-// }
-// $hutang   = ($hp['hutang']['k']   ?? 0) - ($hp['hutang']['d']   ?? 0);
-// $piutang  = ($hp['piutang']['d']  ?? 0) - ($hp['piutang']['k']  ?? 0);
-
+$dataJual = $dataLaba = [];
+for ($m = 1; $m <= 12; $m++) {
+    $awal = sprintf('%s-%02d-01', date('Y'), $m);
+    $jual = $untung = 0;
+    foreach (tb($awal, date('Y-m-t', strtotime($awal))) as $row) {
+        $net = $row['k'] - $row['d'];
+        if ($row['kode_akun'] == AKUN_PENJUALAN) $jual += $net;
+        if ($row['tipe'] == 'Pendapatan' || $row['tipe'] == 'Beban') $untung += $net;
+    }
+    $dataJual[] = $jual;
+    $dataLaba[] = $untung;
+}
 /* ---------- Items at or below minimum stock ---------- */
 $lowStock = q("
     SELECT COUNT(*) c
@@ -29,32 +25,21 @@ $lowStock = q("
     WHERE stok <= COALESCE(stok_minimum, 0)
 ")[0]['c'];
 
-/* ---------- Summary cards ---------- */
-$laba  = $pendapatan - $beban;
-$cards = [
-    'Total aset'            => $aset,
-    'Kewajiban'             => $kewajiban,
-    'Modal + laba berjalan' => $modal + $laba,
-    'Laba'                  => $laba,
-    // 'Sisa hutang'           => $hutang,
-    // 'Sisa piutang'          => $piutang,
-];
-
 /* ---------- Accounting cycle shortcuts ---------- */
 $steps = [
     '?p=jurnal'                  => 'Jurnal umum',
     '?p=bukubesar'               => 'Buku besar',
     '?p=neraca_awal'             => 'Neraca Saldo',
     '?p=posisi'                  => 'Laporan Keuangan',
-    '?p=laba'                    => 'Laba',
+    '?p=laba'                    => 'Laporan Laba Rugi',
 ];
 ?>
 
 <div class=stats>
-  <?php foreach ($cards as $label => $value): ?>
-    <div class=card><?=$label?><b>Rp <?=rp($value)?></b></div>
-  <?php endforeach ?>
+  <div class=card>Penjualan Bulan Ini<b>Rp <?=rp($penjualan)?></b></div>
+  <div class=card><?=$laba < 0 ? 'Rugi' : 'Laba'?> Bulan Ini<b>Rp <?=rp(abs($laba))?></b></div>
 </div>
+
 
 <?php if ($lowStock): ?>
   <div class=msg>
@@ -62,6 +47,10 @@ $steps = [
     <a href="?p=barang">Lihat Barang</a>
   </div>
 <?php endif ?>
+<div class=card>
+  <b>Penjualan dan Laba <?=date('Y')?></b>
+  <canvas id="kurva" height="100"></canvas>
+</div>
 
 <div class=card>
   <b>Siklus Akuntansi</b>
@@ -70,3 +59,17 @@ $steps = [
     <?php foreach ($steps as $href => $label): ?><a class=btn href="<?=$href?>"><?=$label?></a><?php endforeach ?>
   </p>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('kurva'), {
+  type: 'line',
+  data: {
+    labels: ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],
+    datasets: [
+      { label: 'Penjualan', data: <?=json_encode($dataJual)?>, borderColor: 'blue',  tension: 0.3 },
+      { label: 'Laba',      data: <?=json_encode($dataLaba)?>, borderColor: 'green', tension: 0.3 }
+    ]
+  }
+});
+</script>
